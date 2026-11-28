@@ -10,7 +10,7 @@ import { supabase, isSupabaseConfigured } from './lib/supabase'
 const NGN = new Intl.NumberFormat('en-NG', { style: 'currency', currency: 'NGN', maximumFractionDigits: 0 })
 const formatMoney = (kobo = 0) => NGN.format(Number(kobo || 0) / 100)
 const toKobo = value => Math.round(Number(value) * 100)
-const today = () => new Date().toLocaleDateString('en-CA')
+const today = () => { const date = new Date(); return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0') + '-' + String(date.getDate()).padStart(2, '0') }
 const monthLabel = date => date.toLocaleDateString('en-NG', { month: 'short' })
 
 export default function App() {
@@ -206,7 +206,7 @@ export default function App() {
     const now = new Date()
     return Array.from({ length: 6 }, (_, index) => {
       const d = new Date(now.getFullYear(), now.getMonth() - (5 - index), 1)
-      const key = d.toLocaleDateString('en-CA').slice(0, 7)
+      const key = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0')
       const items = transactions.filter(t => String(t.occurred_on).slice(0, 7) === key)
       return {
         label: monthLabel(d),
