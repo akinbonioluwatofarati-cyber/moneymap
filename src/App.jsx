@@ -30,7 +30,7 @@ export default function App() {
   const [showPassword, setShowPassword] = useState(false)
   const [modal, setModal] = useState('')
   const [goalName, setGoalName] = useState('')
-  const [goalTarget, setGoalTarget] = useState('')
+  const [goalTargetInput, setGoalTargetInput] = useState('')
   const [goalDate, setGoalDate] = useState('')
   const [txKind, setTxKind] = useState('expense')
   const [txAmount, setTxAmount] = useState('')
@@ -118,7 +118,7 @@ export default function App() {
 
   async function addGoal(event) {
     event.preventDefault()
-    const amount = toKobo(goalTarget)
+    const amount = toKobo(goalTargetInput)
     if (!goalName.trim() || !Number.isFinite(amount) || amount < 100) return notify('Enter a goal name and a target of at least ₦1.', 'error')
     setBusy(true)
     const { error } = await supabase.from('savings_goals').insert({
@@ -128,7 +128,7 @@ export default function App() {
     setBusy(false)
     if (error) notify(error.message, 'error')
     else {
-      setGoalName(''); setGoalTarget(''); setGoalDate(''); setModal('')
+      setGoalName(''); setGoalTargetInput(''); setGoalDate(''); setModal('')
       notify('Your new savings goal is ready!'); loadData()
     }
   }
@@ -348,7 +348,7 @@ export default function App() {
         <form onSubmit={modal === 'goal' ? addGoal : addTransaction}>
           {modal === 'goal' ? <>
             <label>What are you saving for?<input required maxLength="80" value={goalName} onChange={e => setGoalName(e.target.value)} placeholder="e.g. New laptop"/></label>
-            <label>Target amount (₦)<input required type="number" min="1" step="1" value={goalTarget} onChange={e => setGoalTarget(e.target.value)} placeholder="50000"/></label>
+            <label>Target amount (₦)<input required type="number" min="1" step="1" value={goalTargetInput} onChange={e => setGoalTargetInput(e.target.value)} placeholder="50000"/></label>
             <label>Target date (optional)<input type="date" min={today()} value={goalDate} onChange={e => setGoalDate(e.target.value)}/></label>
           </> : <>
             <label>Record type<select value={txKind} onChange={e => setTxKind(e.target.value)}><option value="income">Income</option><option value="expense">Expense</option><option value="saving">Savings contribution</option></select></label>
