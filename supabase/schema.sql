@@ -86,6 +86,7 @@ create policy "Users manage own transactions" on public.money_transactions
 for all to authenticated using ((select auth.uid()) = user_id)
 with check ((select auth.uid()) = user_id);
 
+revoke all privileges on table public.profiles, public.savings_goals, public.money_transactions from anon, authenticated;
 grant usage on schema public to authenticated;
 grant select, insert, update on public.profiles to authenticated;
 grant select, insert, update, delete on public.savings_goals to authenticated;
