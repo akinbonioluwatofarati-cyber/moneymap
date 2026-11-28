@@ -23,7 +23,7 @@ MoneyMap is a responsive Nigerian savings and personal-money tracker built with 
 
 ## Run locally
 
-1. Install Node.js 20 or later.
+1. Install Node.js 22.12 or later.
 2. Run npm install.
 3. Copy .env.example to .env if you want to override the built-in public Supabase connection values.
 4. Run npm run dev.
