@@ -1,26 +1,57 @@
 # MoneyMap
 
-A responsive savings and personal-finance Progressive Web App for people building better saving habits.
+MoneyMap is a responsive Nigerian savings and personal-money tracker built with React, Vite and Supabase. The first release is an MVP prototype: users can create an account, set savings goals, record income and expenses, and track progress in Nigerian naira.
+
+## Product features
+
+- Supabase email/password sign-up, sign-in and password reset.
+- Private customer profiles, savings goals and transaction history.
+- Goal contributions recorded atomically with their linked transaction.
+- Dashboard with monthly income/expense chart and savings progress.
+- Responsive layouts for phones and computers.
+- Installable Progressive Web App with a web app manifest and service worker.
+- MoneyMap Pro plan preview: proposed price ₦2,000/month and planned 7-day trial. Payments are not enabled.
+- Savings Coach preview uses simple on-device rules and the records the customer entered. It is not yet connected to an AI model.
 
 ## Stack
-- React + Vite
-- Supabase Auth and Postgres with Row Level Security
-- vite-plugin-pwa for installability and offline app-shell caching
 
-## Setup
-1. Install dependencies: `npm install`
-2. Copy `.env.example` to `.env`.
-3. Set `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` to your Supabase project URL and publishable key.
-4. Run `npm run dev`; create a production build with `npm run build`.
+- React 18 + Vite 6
+- Supabase Auth + PostgreSQL + Row Level Security
+- Supabase JavaScript client
+- vite-plugin-pwa
+- Lucide icons
 
-## Supabase
-The initial migrations create profiles, savings_goals, and money_transactions. Row Level Security restricts each signed-in user to their own rows. Amounts are stored as integer kobo to avoid floating-point currency errors. Goal contributions are recorded through a database function so updating the goal and adding the transaction happen together.
+## Run locally
+
+1. Install Node.js 20 or later.
+2. Run npm install.
+3. Copy .env.example to .env if you want to override the built-in public Supabase connection values.
+4. Run npm run dev.
+5. Run npm run build to create the production bundle.
+
+The Supabase project URL and publishable key are public client configuration. Never place a Supabase secret or service-role key in frontend code, GitHub, or a VITE_ variable.
+
+## Supabase database
+
+The live MoneyMap Supabase project has the schema applied. A fresh-project bootstrap reference is in supabase/schema.sql.
+
+- Currency amounts are stored as integer kobo.
+- RLS is enabled on every customer-facing table.
+- Policies scope customer data to auth.uid().
+- Goal contributions and deletion of linked savings transactions use database functions with invoker security.
+- User records are not cached by the service worker.
 
 ## PWA
-The Vite PWA plugin generates a service worker and web app manifest. The app can be installed from a supported browser when deployed over HTTPS. The first version caches the app shell; personal financial records are not cached for offline access.
 
-## Safety
-- Never expose a Supabase service-role key in frontend environment variables.
-- Do not enter bank PINs, passwords, OTPs or card details.
-- Subscription and payment processing are intentionally not enabled in this prototype.
-- This is a savings-tracking tool, not financial advice or a bank account.
+The Vite PWA plugin generates the web app manifest and service worker. Installability requires a secure HTTPS deployment (localhost is suitable for development). The app shell can be cached; private financial records are deliberately not stored in the offline cache.
+
+## Current limitations before public launch
+
+- No live subscription checkout or payment processing.
+- The 7-day free trial is a product plan only; trial entitlements are not active.
+- The Savings Coach is a rules-based preview, not a generative AI assistant yet.
+- No bank account linking or automatic transaction imports.
+- Add a real AI provider only through a protected server-side function and a server-side secret.
+- Complete real-device testing, accessibility review, backup checks and privacy/legal review before accepting customers.
+
+MoneyMap is a tracking tool, not a bank account or financial adviser. Users should never enter bank PINs, OTPs, card details or online banking passwords.
