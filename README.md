@@ -15,7 +15,7 @@ MoneyMap is a responsive Nigerian savings and personal-money tracker built with 
 
 ## Stack
 
-- React 18 + Vite 6
+- React 19 + Vite 8
 - Supabase Auth + PostgreSQL + Row Level Security
 - Supabase JavaScript client
 - vite-plugin-pwa
