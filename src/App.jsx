@@ -139,8 +139,8 @@ export default function App() {
     if (!Number.isFinite(amount) || amount < 100) return notify('Enter an amount of at least ₦1.', 'error')
     setBusy(true)
     const result = txKind === 'saving' && selectedGoal
-      ? await supabase.rpc('record_goal_contribution', {
-          p_goal_id: selectedGoal, p_amount_kobo: amount, p_note: txNote.trim() || null
+      ? await supabase.rpc('record_goal_contribution_on_date', {
+          p_goal_id: selectedGoal, p_amount_kobo: amount, p_note: txNote.trim() || null, p_occurred_on: txDate
         })
       : await supabase.from('money_transactions').insert({
           user_id: session.user.id, kind: txKind, amount_kobo: amount,
@@ -276,6 +276,18 @@ export default function App() {
           <Stat icon={ArrowDownLeft} label="Income this month" value={formatMoney(monthIncome)} tone="blue" hint="Money received"/>
           <Stat icon={ArrowUpRight} label="Expenses this month" value={formatMoney(monthExpenses)} tone="orange" hint="Money spent"/>
           <Stat icon={Target} label="Active goals" value={goals.length} tone="purple" hint="Your savings targets"/>
+        </section>
+
+        <section className="panel chart-panel">
+          <PanelHeading eyebrow="THE BIGGER PICTURE" title="Income & spending" />
+          <div className="chart-legend"><span><i className="legend-income"/>Income</span><span><i className="legend-expense"/>Expenses</span></div>
+          <div className="bar-chart">{chartMonths.map(month => <div className="chart-month" key={month.label}>
+            <div className="chart-bars">
+              <div className="chart-bar income-bar" style={{ height: Math.max(3, month.income / maxChart * 100) + '%' }} title={'Income ' + formatMoney(month.income)} />
+              <div className="chart-bar expense-bar" style={{ height: Math.max(3, month.expense / maxChart * 100) + '%' }} title={'Expenses ' + formatMoney(month.expense)} />
+            </div><span>{month.label}</span>
+          </div>)}</div>
+          <p className="chart-caption">Based on the income and expense records you have entered in MoneyMap.</p>
         </section>
 
         <section className="dashboard-grid">
