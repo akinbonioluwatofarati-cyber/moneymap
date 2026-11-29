@@ -41,6 +41,9 @@ export default function App() {
   const [installPrompt, setInstallPrompt] = useState(null)
   const [mobileMenu, setMobileMenu] = useState(false)
   const [settingsName, setSettingsName] = useState('')
+  const [coachQuestion, setCoachQuestion] = useState('')
+  const [coachAnswer, setCoachAnswer] = useState('')
+  const [coachBusy, setCoachBusy] = useState(false)
 
   const notify = (message, type = 'success') => {
     setNotice(message)
@@ -175,6 +178,41 @@ export default function App() {
     setBusy(false)
     if (error) notify(error.message, 'error')
     else { setProfile({ ...profile, display_name: settingsName.trim() }); notify('Your profile was updated.') }
+  }
+
+  async function askCoach(event) {
+    event.preventDefault()
+    const question = coachQuestion.trim()
+    if (!question) return
+    setCoachBusy(true)
+    setCoachAnswer('')
+    try {
+      const { data: { session: currentSession } } = await supabase.auth.getSession()
+      if (!currentSession?.access_token) throw new Error('Please sign in again to use MoneyMap Coach.')
+      const response = await fetch('/.netlify/functions/money-coach', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: 'Bearer ' + currentSession.access_token
+        },
+        body: JSON.stringify({
+          question,
+          snapshot: {
+            income: monthIncome,
+            expenses: monthExpenses,
+            saved: goalSaved,
+            goals: goals.map(goal => ({ name: goal.name, target: Number(goal.target_amount_kobo), saved: Number(goal.current_amount_kobo) }))
+          }
+        })
+      })
+      const result = await response.json()
+      if (!response.ok) throw new Error(result.error || 'MoneyMap Coach could not answer right now.')
+      setCoachAnswer(result.answer || 'I could not create an answer. Please try again.')
+    } catch (error) {
+      notify(error.message || 'Could not connect to MoneyMap Coach.', 'error')
+    } finally {
+      setCoachBusy(false)
+    }
   }
 
   async function installApp() {
@@ -325,7 +363,13 @@ export default function App() {
         <div className="coach-hero"><div className="coach-icon"><Sparkles size={25}/></div><span className="eyebrow">MONEYMAP COACH · PREVIEW</span><h1>A little guidance<br/>for your <em>next big goal.</em></h1><p>Simple saving ideas based on the records you choose to add to MoneyMap.</p></div>
         <div className="panel coach-panel"><PanelHeading eyebrow="YOUR MONEY SNAPSHOT" title="A few things to notice"/><div className="coach-stat-row"><span>Income recorded this month</span><b>{formatMoney(monthIncome)}</b></div><div className="coach-stat-row"><span>Expenses recorded this month</span><b>{formatMoney(monthExpenses)}</b></div><div className="coach-stat-row"><span>Saved towards goals</span><b>{formatMoney(goalSaved)}</b></div>
           <div className="coach-tip"><Lightbulb size={19}/><div><b>{monthExpenses > monthIncome && monthIncome > 0 ? 'Your spending is higher than recorded income' : monthIncome > 0 ? 'You have started tracking your money' : 'Start with one small step'}</b><p>{monthExpenses > monthIncome && monthIncome > 0 ? 'Review your expense records and look for one flexible cost you could reduce. This is only based on the records entered here.' : monthIncome > 0 ? 'Try setting a weekly savings amount that fits your real budget, then track it consistently.' : 'Add your income and expenses to get more useful money insights.'}</p></div></div>
-          <p className="coach-disclaimer">This is an early, rules-based coach preview, not personalised financial advice or a live AI service. Never enter bank passwords, PINs or OTPs.</p>
+          <form onSubmit={askCoach} className="coach-ask-form">
+            <label htmlFor="coach-question">Ask MoneyMap Coach a question</label>
+            <input id="coach-question" value={coachQuestion} onChange={event => setCoachQuestion(event.target.value)} maxLength="500" placeholder="How can I save more each week?" />
+            <button className="primary full" disabled={coachBusy || !coachQuestion.trim()}>{coachBusy ? 'Thinking…' : 'Ask MoneyMap Coach'}</button>
+          </form>
+          {coachAnswer && <div className="coach-tip coach-answer"><Sparkles size={19}/><div><b>Your MoneyMap Coach says</b><p style={{ whiteSpace: 'pre-wrap' }}>{coachAnswer}</p></div></div>}
+          <p className="coach-disclaimer">AI suggestions are general education, not professional financial advice. Only a small summary of your MoneyMap totals and goals is sent to the AI service. Never enter bank passwords, PINs or OTPs.</p>
         </div>
       </section>}
 
