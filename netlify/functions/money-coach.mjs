@@ -11,7 +11,7 @@ export async function handler(event) {
   if (event.httpMethod !== "POST") return json(405, { error: "Method not allowed." });
 
   const supabaseUrl = process.env.SUPABASE_URL || "https://exbetrwdrbixcsytjice.supabase.co";
-  const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY;
+  const supabaseKey = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.SUPABASE_ANON_KEY || "sb_publishable_WbHuTI7l7GyIxWti79itsg_KGpuKCof";
   const geminiKey = process.env.GEMINI_API_KEY;
   const token = event.headers.authorization?.replace(/^Bearer\\s+/i, "");
 
@@ -43,7 +43,7 @@ export async function handler(event) {
       })) : []
     };
 
-    const aiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash:generateContent", {
+    const aiResponse = await fetch("https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent", {
       method: "POST",
       headers: { "Content-Type": "application/json", "x-goog-api-key": geminiKey },
       body: JSON.stringify({
